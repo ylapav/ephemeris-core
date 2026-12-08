@@ -127,9 +127,9 @@ class FindLongitudeRequest(ZodiacSettings):
 
 
 class FixedStarsRequest(ZodiacSettings):
-    """Positions of fixed stars from the Swiss Ephemeris star catalogue (``sefstars.txt``)."""
+    """Positions of fixed stars from the Swiss Ephemeris star catalogue (``sefstars.txt``), at one or more instants."""
 
-    time: TimeSpec
+    times: list[TimeSpec] = Field(min_length=1, max_length=MAX_TIMES)
     stars: list[Annotated[str, Field(pattern=STAR_NAME_PATTERN)]] = Field(min_length=1, max_length=MAX_FIXED_STARS)
 
     @model_validator(mode="after")

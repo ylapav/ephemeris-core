@@ -29,9 +29,9 @@ def test_health_says_what_the_core_can_answer(client):
 
 
 def test_sidereal_star_is_the_tropical_star_less_the_ayanamsa(client, auth):
-    body = {"time": NOON, "stars": ["Spica", ",alTau"]}
-    tropical = post(client, auth, "/v1/fixed-stars", body)["stars"]
-    sidereal = post(client, auth, "/v1/fixed-stars", {**body, "zodiac": "sidereal"})["stars"]
+    body = {"times": [NOON], "stars": ["Spica", ",alTau"]}
+    tropical = post(client, auth, "/v1/fixed-stars", body)["results"][0]["stars"]
+    sidereal = post(client, auth, "/v1/fixed-stars", {**body, "zodiac": "sidereal"})["results"][0]["stars"]
     ayanamsa = client.get("/v1/ayanamsa?jd_ut=2451545", headers=auth).json()["value_degrees"]
     # The ayanamsa is a mean value; the tropical longitude includes nutation (as for planets).
     for t, s in zip(tropical, sidereal, strict=True):
@@ -41,14 +41,14 @@ def test_sidereal_star_is_the_tropical_star_less_the_ayanamsa(client, auth):
 
 
 def test_star_errors_are_named(client, auth, monkeypatch, tmp_path):
-    missing = post(client, auth, "/v1/fixed-stars", {"time": NOON, "stars": ["Nonexistent"]}, 422)
+    missing = post(client, auth, "/v1/fixed-stars", {"times": [NOON], "stars": ["Nonexistent"]}, 422)
     assert missing["error"]["code"] == "FIXED_STAR_NOT_FOUND"
     assert missing["error"]["details"]["star"] == "Nonexistent"
     for refused in (["Al%"], ["Sirius", "sirius"], []):
-        assert post(client, auth, "/v1/fixed-stars", {"time": NOON, "stars": refused}, 400)["error"]["code"] == \
+        assert post(client, auth, "/v1/fixed-stars", {"times": [NOON], "stars": refused}, 400)["error"]["code"] == \
             "INVALID_INPUT"
     monkeypatch.setenv("SWISS_EPHEMERIS_PATH", str(tmp_path))
-    catalog = post(client, auth, "/v1/fixed-stars", {"time": NOON, "stars": ["Sirius"]}, 422)
+    catalog = post(client, auth, "/v1/fixed-stars", {"times": [NOON], "stars": ["Sirius"]}, 422)
     assert catalog["error"]["code"] == "FIXED_STAR_CATALOG_MISSING"
 
 
@@ -135,7 +135,7 @@ def test_a_station_is_where_the_reported_longitude_turns(client, auth):
 
 def test_new_operations_run_in_one_batch(client, auth):
     operations = [
-        {"op": "fixed_stars", "time": NOON, "stars": ["Regulus"]},
+        {"op": "fixed_stars", "times": [NOON, {"jd_ut": 2451545.0 + 365.25}], "stars": ["Regulus"]},
         {"op": "eclipses", "time": NOON, "kinds": ["lunar"]},
         {"op": "rise_set", "start": NOON, "latitude": 60.0, "longitude": 25.0, "bodies": ["sun", "moon"]},
         {"op": "stations", "body": "mars", "start": NOON, "end": {"jd_ut": 2451545.0 + 800}},
@@ -144,4 +144,6 @@ def test_new_operations_run_in_one_batch(client, auth):
     response = client.post("/v1/batch", json={"operations": operations[:4]}, headers=auth)
     assert response.status_code == 200
     assert [item["ok"] for item in response.json()["results"]] == [True] * 4
+    regulus = [moment["stars"][0] for moment in response.json()["results"][0]["result"]["results"]]
+    assert 0.012 < regulus[1]["longitude"] - regulus[0]["longitude"] < 0.016  # precession 50.3" a year, and nutation
     assert client.post("/v1/batch", json={"operations": operations}, headers=auth).status_code == 400

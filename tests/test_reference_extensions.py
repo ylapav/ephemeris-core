@@ -43,7 +43,7 @@ def assert_instants(got: list[float], expected: list[float], label: str) -> None
 def test_fixed_stars(client, auth, case):
     expected = case["extensions"]["fixed_stars"]
     got = one(client, auth, "/v1/fixed-stars",
-              {"time": {"utc": case["utc"]}, "stars": [star["name"] for star in expected]})["stars"]
+              {"times": [{"utc": case["utc"]}], "stars": [star["name"] for star in expected]})["results"][0]["stars"]
     for found, wanted in zip(got, expected, strict=True):
         assert found["catalog_name"] == wanted["catalog_name"]
         for key in ("longitude", "right_ascension"):

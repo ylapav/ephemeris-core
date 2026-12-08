@@ -227,12 +227,15 @@ def time_range(start: TimeSpec, end: TimeSpec, limit_days: float) -> tuple[float
 
 
 def fixed_stars(request: FixedStarsRequest) -> dict[str, object]:
-    jd_ut = julian_day(request.time)
     flags = BASE_FLAGS | zodiac_flags(request)
     if not fixed_star_catalog_present():
         raise CoreError("FIXED_STAR_CATALOG_MISSING", "The fixed star catalogue is not installed in this core")
+    return {"results": [fixed_stars_at(julian_day(time), request.stars, flags) for time in request.times]}
+
+
+def fixed_stars_at(jd_ut: float, names: list[str], flags: int) -> dict[str, object]:
     stars = []
-    for name in request.stars:
+    for name in names:
         try:
             magnitude = swe.fixstar2_mag(name)
         except Exception as exc:  # the binding raises broad exceptions

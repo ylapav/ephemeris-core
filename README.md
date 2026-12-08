@@ -31,7 +31,7 @@ All `/v1/*` routes need `Authorization: Bearer $CORE_API_KEY`. `/health` and `/s
 | `POST /v1/sidereal-time` | Greenwich sidereal time |
 | `GET /v1/ayanamsa?jd_ut=&mode=` | Ayanamsa value |
 | `POST /v1/find-longitude` | The instant inside a range at which a body stands at a target longitude |
-| `POST /v1/fixed-stars` | Longitude, latitude, right ascension, declination and magnitude of named stars at one instant (`sefstars.txt`); tropical or sidereal |
+| `POST /v1/fixed-stars` | Longitude, latitude, right ascension, declination and magnitude of named stars at one or more instants (`sefstars.txt`); tropical or sidereal |
 | `POST /v1/eclipses` | The next and the previous solar and lunar eclipse from an instant: type, instant of maximum, ecliptic longitude at maximum, and for a solar eclipse whether it is central and where on Earth it is greatest |
 | `POST /v1/rise-set` | Risings, settings and upper meridian transits of the Sun, the Moon or a planet at a place, over up to 366 days; `almanac` or `geometric` horizon |
 | `POST /v1/stations` | The instants inside a range of up to a century at which a body's longitude turns retrograde or direct |
