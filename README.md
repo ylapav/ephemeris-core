@@ -98,19 +98,20 @@ commit `2f18c14c37ecf96264e87b2b6ed67b2028ae0c96` (2026-04-18, DE441):
 | `seas_24.se1` | 2400-2999 | 222674 | `1abc58a0408645f34a60272a3bef97cb8e15e70bdbcf036577b68700655f068d` |
 | `sefstars.txt` | star catalogue | 136618 | `18b0dcafbe5b7240773daba2c038a325f5b3fc4163f61e0a7f4e92abd4f517c6` |
 
-The dwarf planet files are not in that repository and are not shipped here. Astrodienst names their download location
-on <https://www.astro.com/ftp/swisseph/ephe/>. A core without them refuses those bodies with `EPHEMERIS_FILE_MISSING`;
-to add them, place the files at these paths:
+The dwarf planet files are not in that repository. Astrodienst's own download page,
+<https://www.astro.com/ftp/swisseph/ephe/>, sends them to <https://ephe.scryr.io/ephe/>, and they were downloaded from
+there on 2026-12-08, byte for byte (the long files, 3000 BCE to 3000 CE). A core without one of them refuses that body
+with `EPHEMERIS_FILE_MISSING`.
 
-| Body | Number | Path |
-| --- | --- | --- |
-| `eris` | 136199 | `ephe/ast136/s136199.se1` |
-| `sedna` | 90377 | `ephe/ast90/se90377.se1` |
-| `haumea` | 136108 | `ephe/ast136/s136108.se1` |
-| `makemake` | 136472 | `ephe/ast136/s136472.se1` |
-| `quaoar` | 50000 | `ephe/ast50/se50000.se1` |
-| `orcus` | 90482 | `ephe/ast90/se90482.se1` |
-| `ixion` | 28978 | `ephe/ast28/se28978.se1` |
+| Body | Number | Path | Bytes | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `eris` | 136199 | `ephe/ast136/s136199.se1` | 568526 | `17c02fa1c3789d08a0c554cb169acbcb334f3a153a310dbf195da2d2e7fa7012` |
+| `sedna` | 90377 | `ephe/ast90/se90377.se1` | 119088 | `f4f819531907a0ddc984de90ef88e54da0b0bfa7754d805e5fdb751ca5b5f25c` |
+| `haumea` | 136108 | `ephe/ast136/s136108.se1` | 438626 | `3945c8567f6953fafca4eddd3d37f92602380cfc1ad2bddb17f485b9f924a2d9` |
+| `makemake` | 136472 | `ephe/ast136/s136472.se1` | 291813 | `e15ff6677f01d2f177750db56e0130739fe4eff1d444ec02d8177118fd233f8c` |
+| `quaoar` | 50000 | `ephe/ast50/se50000.se1` | 294102 | `e2f9fb71b0f2095c9440ec8314ece9f6b1e355499b0927bc8da580d2f5d2a465` |
+| `orcus` | 90482 | `ephe/ast90/se90482.se1` | 442580 | `db17a87dcb97fef97a8a838ae107caf8918aa07955b25dc3502e976803f2e189` |
+| `ixion` | 28978 | `ephe/ast28/se28978.se1` | 155889 | `0a05bff0237f69c834d422b4f1b0262c556a76b18e5374d36d99f901d8908253` |
 
 ## Configuration
 
@@ -132,7 +133,7 @@ ruff check .
 `tests/reference_values.json` holds library outputs for invented instants; the tests require bit-for-bit equality.
 Its `extensions` key holds values for the routes added in 1.1, written by `tests/make_reference_extensions.py` with the
 library called directly and, for rising, setting and stations, by a different search method; the tests allow 0.01° or
-one second. With the dwarf planet files installed, `SWISS_EPHEMERIS_PATH=<dir> pytest` also compares those bodies.
+one second, and compare the dwarf planets with the files above (without them, the refusal by name).
 
 ## Deploying on Vercel
 
