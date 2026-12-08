@@ -5,6 +5,20 @@
 
 import swisseph as swe
 
+# Dwarf planets, by their minor planet number. The library reads each from its own
+# file under ``ephe/ast<number // 1000>/``; those files are not shipped with the
+# core's planet files, so a body whose file is missing is refused by name
+# (``EPHEMERIS_FILE_MISSING``), and ``/health`` says which ones are present.
+DWARF_PLANETS: dict[str, int] = {
+    "eris": 136199,
+    "sedna": 90377,
+    "haumea": 136108,
+    "makemake": 136472,
+    "quaoar": 50000,
+    "orcus": 90482,
+    "ixion": 28978,
+}
+
 BODIES: dict[str, int] = {
     "sun": swe.SUN,
     "moon": swe.MOON,
@@ -26,7 +40,30 @@ BODIES: dict[str, int] = {
     "pallas": swe.PALLAS,
     "juno": swe.JUNO,
     "vesta": swe.VESTA,
+    **{name: swe.AST_OFFSET + number for name, number in DWARF_PLANETS.items()},
 }
+
+
+def asteroid_file_names(number: int) -> tuple[str, list[str]]:
+    """The folder and the file names the library looks for, long file first.
+
+    Numbers up to 99999 are written ``se01234.se1``; larger ones ``s136199.se1``.
+    The short file (``...s.se1``) covers fewer years.
+    """
+    stem = f"se{number:05d}" if number <= 99999 else f"s{number}"
+    return f"ast{number // 1000}", [f"{stem}.se1", f"{stem}s.se1"]
+
+
+# Bodies whose stations are searched. The Sun, the Moon, the mean node and the
+# mean apogee never station; the true node and the osculating apogee change
+# direction several times a month, which a one-day scan would miss.
+STATION_BODIES = [
+    "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto",
+    "chiron", "pholus", "ceres", "pallas", "juno", "vesta", *DWARF_PLANETS,
+]
+
+# Bodies whose rising, setting and meridian transit are searched.
+RISE_SET_BODIES = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"]
 
 HOUSE_SYSTEMS: dict[str, bytes] = {
     "placidus": b"P",

@@ -8,11 +8,17 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ephemeris_core.catalog import AYANAMSAS, BODIES, HOUSE_SYSTEMS
+from ephemeris_core.catalog import AYANAMSAS, BODIES, HOUSE_SYSTEMS, RISE_SET_BODIES, STATION_BODIES
 
 MAX_TIMES = 1000
 MAX_BODIES = len(BODIES)
 MAX_BATCH_OPERATIONS = 2000
+MAX_FIXED_STARS = 100
+MAX_RISE_SET_DAYS = 366
+MAX_STATION_DAYS = 36525  # one century
+# A star is named as in the catalogue: traditional name, or a comma and the
+# Bayer or Flamsteed designation (",alTau"). No search wildcards.
+STAR_NAME_PATTERN = r"^[A-Za-z0-9,][A-Za-z0-9 ,'.\-]{0,39}$"
 
 
 class StrictModel(BaseModel):
@@ -120,6 +126,74 @@ class FindLongitudeRequest(ZodiacSettings):
         return self
 
 
+class FixedStarsRequest(ZodiacSettings):
+    """Positions of fixed stars from the Swiss Ephemeris star catalogue (``sefstars.txt``)."""
+
+    time: TimeSpec
+    stars: list[Annotated[str, Field(pattern=STAR_NAME_PATTERN)]] = Field(min_length=1, max_length=MAX_FIXED_STARS)
+
+    @model_validator(mode="after")
+    def distinct_stars(self):
+        if len({star.strip().lower() for star in self.stars}) != len(self.stars):
+            raise ValueError("stars must not repeat")
+        return self
+
+
+class EclipsesRequest(ZodiacSettings):
+    """The eclipses nearest to an instant: the next one, the previous one, or both, of each kind asked for."""
+
+    time: TimeSpec
+    kinds: list[Literal["solar", "lunar"]] = Field(default_factory=lambda: ["solar", "lunar"], min_length=1,
+                                                    max_length=2)
+    directions: list[Literal["next", "previous"]] = Field(default_factory=lambda: ["next", "previous"],
+                                                          min_length=1, max_length=2)
+
+    @model_validator(mode="after")
+    def distinct(self):
+        if len(set(self.kinds)) != len(self.kinds) or len(set(self.directions)) != len(self.directions):
+            raise ValueError("kinds and directions must not repeat")
+        return self
+
+
+class RiseSetRequest(StrictModel):
+    """Risings, settings and upper meridian transits at one place, from ``start`` until ``end``.
+
+    ``almanac`` is the upper limb on the horizon with standard refraction (what an
+    almanac prints as sunrise); ``geometric`` is the centre of the disc on the true
+    horizon, without refraction.
+    """
+
+    start: TimeSpec
+    end: TimeSpec | None = None
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    altitude_m: float = Field(default=0.0, ge=-500, le=9000)
+    bodies: list[str] = Field(default_factory=lambda: ["sun"], min_length=1, max_length=len(RISE_SET_BODIES))
+    horizon: Literal["almanac", "geometric"] = "almanac"
+    pressure_hpa: float = Field(default=1013.25, ge=0, le=1100)
+    temperature_c: float = Field(default=10.0, ge=-100, le=60)
+
+    @model_validator(mode="after")
+    def known_bodies(self):
+        _check_bodies(self.bodies)
+        for body in self.bodies:
+            _known(body, dict.fromkeys(RISE_SET_BODIES), "body for rise and set")
+        return self
+
+
+class StationsRequest(ZodiacSettings):
+    """The instants inside a range at which a body's longitude stops and turns."""
+
+    body: str
+    start: TimeSpec
+    end: TimeSpec
+
+    @model_validator(mode="after")
+    def known_body(self):
+        _known(self.body, dict.fromkeys(STATION_BODIES), "body for stations")
+        return self
+
+
 class PositionsOperation(PositionsRequest):
     op: Literal["positions"]
 
@@ -140,8 +214,25 @@ class FindLongitudeOperation(FindLongitudeRequest):
     op: Literal["find_longitude"]
 
 
+class FixedStarsOperation(FixedStarsRequest):
+    op: Literal["fixed_stars"]
+
+
+class EclipsesOperation(EclipsesRequest):
+    op: Literal["eclipses"]
+
+
+class RiseSetOperation(RiseSetRequest):
+    op: Literal["rise_set"]
+
+
+class StationsOperation(StationsRequest):
+    op: Literal["stations"]
+
+
 Operation = Annotated[
-    PositionsOperation | HousesOperation | SiderealTimeOperation | AyanamsaOperation | FindLongitudeOperation,
+    PositionsOperation | HousesOperation | SiderealTimeOperation | AyanamsaOperation | FindLongitudeOperation
+    | FixedStarsOperation | EclipsesOperation | RiseSetOperation | StationsOperation,
     Field(discriminator="op"),
 ]
 

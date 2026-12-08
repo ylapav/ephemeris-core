@@ -18,14 +18,18 @@ from ephemeris_core.errors import CoreError
 from ephemeris_core.schemas import (
     AyanamsaRequest,
     BatchRequest,
+    EclipsesRequest,
     FindLongitudeRequest,
+    FixedStarsRequest,
     HousesRequest,
     PositionsRequest,
+    RiseSetRequest,
     SiderealTimeRequest,
+    StationsRequest,
 )
 from ephemeris_core.session import engine_info, ephemeris_files_loaded, ephemeris_session
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 LICENSE_ID = "AGPL-3.0-or-later"
 COPYRIGHT = [
     "ephemeris-core: Copyright (C) 2026 Pavel Ylänne, AGPL-3.0-or-later",
@@ -143,6 +147,26 @@ def ayanamsa(jd_ut: float = Query(), mode: str = "lahiri") -> dict[str, object]:
 @app.post("/v1/find-longitude", dependencies=protected)
 def find_longitude(request: FindLongitudeRequest) -> dict[str, object]:
     return run(calc.find_longitude, request)
+
+
+@app.post("/v1/fixed-stars", dependencies=protected)
+def fixed_stars(request: FixedStarsRequest) -> dict[str, object]:
+    return run(calc.fixed_stars, request)
+
+
+@app.post("/v1/eclipses", dependencies=protected)
+def eclipses(request: EclipsesRequest) -> dict[str, object]:
+    return run(calc.eclipses, request)
+
+
+@app.post("/v1/rise-set", dependencies=protected)
+def rise_set(request: RiseSetRequest) -> dict[str, object]:
+    return run(calc.rise_set, request)
+
+
+@app.post("/v1/stations", dependencies=protected)
+def stations(request: StationsRequest) -> dict[str, object]:
+    return run(calc.stations, request)
 
 
 @app.post("/v1/batch", dependencies=protected)
