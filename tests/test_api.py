@@ -62,14 +62,27 @@ def test_polar_placidus_is_refused_by_name_and_whole_sign_works(client, auth):
     assert {"ascendant", "midheaven", "armc", "vertex"} <= set(whole.json())
 
 
-def test_a_date_outside_the_data_files_names_the_body(client, auth):
-    time = {"utc": "1700-01-01T00:00:00+00:00"}
+@pytest.mark.parametrize("utc", ["1100-01-01T00:00:00+00:00", "3001-01-01T00:00:00+00:00"])
+def test_a_date_outside_the_data_files_names_the_body(client, auth, utc):
+    time = {"utc": utc}
     response = client.post("/v1/positions", json={"times": [time], "bodies": ["sun", "chiron"]}, headers=auth)
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "EPHEMERIS_CALCULATION_FAILED"
     assert response.json()["error"]["details"]["body"] == "chiron"
     sun = client.post("/v1/positions", json={"times": [time], "bodies": ["sun"]}, headers=auth).json()
     assert sun["results"][0]["bodies"]["sun"]["ephemeris"] == "moshier"
+
+
+# The shipped files: sepl, semo and seas for 1200-1799, 1800-2399 and 2400-2999.
+@pytest.mark.parametrize("utc", ["1200-01-09T00:00:00+00:00", "1799-12-31T23:00:00+00:00",
+                                 "1800-01-01T01:00:00+00:00", "2399-12-31T23:00:00+00:00",
+                                 "2400-01-01T01:00:00+00:00", "2999-12-30T00:00:00+00:00"])
+def test_every_body_comes_from_the_files_from_1200_to_2999(client, auth, utc):
+    bodies = ["sun", "moon", "mercury", "pluto", "chiron", "pholus", "ceres", "pallas", "juno", "vesta"]
+    response = client.post("/v1/positions", json={"times": [{"utc": utc}], "bodies": bodies}, headers=auth)
+    assert response.status_code == 200, response.text
+    found = response.json()["results"][0]["bodies"]
+    assert {body: found[body]["ephemeris"] for body in bodies} == dict.fromkeys(bodies, "swieph")
 
 
 def test_one_failed_operation_does_not_fail_the_batch(client, auth):
