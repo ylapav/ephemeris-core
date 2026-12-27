@@ -18,7 +18,7 @@ from contextlib import contextmanager
 
 import swisseph as swe
 
-from ephemeris_core.catalog import DWARF_PLANETS, asteroid_file_names
+from ephemeris_core.catalog import ASTEROIDS_WITH_FILE, DWARF_PLANETS, asteroid_file_names
 from ephemeris_core.config import get_settings
 
 _lock = threading.RLock()
@@ -49,10 +49,24 @@ def ephemeris_files_loaded() -> bool:
     return any(name.endswith((".se1", ".se2")) for name in os.listdir(path))
 
 
-def dwarf_planet_file_present(name: str) -> bool:
-    folder, names = asteroid_file_names(DWARF_PLANETS[name])
+def _file_present(number: int) -> bool:
+    folder, names = asteroid_file_names(number)
     base = os.path.join(get_settings().ephemeris_path, folder)
     return any(os.path.isfile(os.path.join(base, file_name)) for file_name in names)
+
+
+def dwarf_planet_file_present(name: str) -> bool:
+    return _file_present(DWARF_PLANETS[name])
+
+
+def asteroid_file_present(name: str) -> bool:
+    return _file_present(ASTEROIDS_WITH_FILE[name])
+
+
+def own_file_missing(body: str) -> bool:
+    """True for a body that has a file of its own which this core does not hold."""
+    number = {**DWARF_PLANETS, **ASTEROIDS_WITH_FILE}.get(body)
+    return number is not None and not _file_present(number)
 
 
 def fixed_star_catalog_present() -> bool:
@@ -67,5 +81,6 @@ def engine_info() -> dict[str, object]:
         # What this core can answer, so a caller can ask only for that.
         "operations": list(OPERATION_NAMES),
         "dwarf_planets": {name: dwarf_planet_file_present(name) for name in DWARF_PLANETS},
+        "asteroids": {name: asteroid_file_present(name) for name in ASTEROIDS_WITH_FILE},
         "fixed_stars": fixed_star_catalog_present(),
     }

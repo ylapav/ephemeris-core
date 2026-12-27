@@ -43,7 +43,8 @@ An instant is `{"jd_ut": 2451545.0}` or `{"utc": "2000-01-01T12:00:00+00:00"}`.
 
 Bodies: `sun`, `moon`, `mercury`, `venus`, `mars`, `jupiter`, `saturn`, `uranus`, `neptune`, `pluto`, `mean_node`,
 `true_node`, `mean_apogee`, `osculating_apogee`, `chiron`, `pholus`, `ceres`, `pallas`, `juno`, `vesta`, and the dwarf
-planets `eris`, `sedna`, `haumea`, `makemake`, `quaoar`, `orcus`, `ixion` (see *Data files*).
+planets `eris`, `sedna`, `haumea`, `makemake`, `quaoar`, `orcus`, `ixion` and the asteroids and centaurs `psyche`,
+`eros`, `nessus`, `chariklo` (see *Data files*).
 
 House systems: `placidus`, `koch`, `porphyry`, `regiomontanus`, `campanus`, `equal`, `whole_sign`.
 
@@ -77,7 +78,7 @@ Errors have the shape `{"ok": false, "error": {"code", "message", "details"}}`. 
 `FIXED_STAR_NOT_FOUND`, `FIXED_STAR_CATALOG_MISSING`, `ECLIPSE_SEARCH_FAILED`, `RISE_SET_FAILED`, `INTERNAL_ERROR`.
 
 `GET /health` reports, under `engine`, the batch operations this core answers, which dwarf planet files are installed
-(`dwarf_planets`) and whether the star catalogue is (`fixed_stars`).
+(`dwarf_planets`), which asteroid and centaur files are (`asteroids`) and whether the star catalogue is (`fixed_stars`).
 
 ## Data files
 
@@ -112,6 +113,17 @@ with `EPHEMERIS_FILE_MISSING`.
 | `quaoar` | 50000 | `ephe/ast50/se50000.se1` | 294102 | `e2f9fb71b0f2095c9440ec8314ece9f6b1e355499b0927bc8da580d2f5d2a465` |
 | `orcus` | 90482 | `ephe/ast90/se90482.se1` | 442580 | `db17a87dcb97fef97a8a838ae107caf8918aa07955b25dc3502e976803f2e189` |
 | `ixion` | 28978 | `ephe/ast28/se28978.se1` | 155889 | `0a05bff0237f69c834d422b4f1b0262c556a76b18e5374d36d99f901d8908253` |
+
+Four asteroids and centaurs come as Astrodienst's short files, downloaded on 2026-12-27 from the same page. Their first
+instant is 1500-01-01; Psyche and Eros end at 2100-01-01, Nessus and Chariklo a little later. Outside them the body is
+refused.
+
+| Body | Number | Path | Bytes | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `psyche` | 16 | `ephe/ast0/se00016s.se1` | 92405 | `1d77018aa7f3e8ebfe28a3e6a5231bffd7bff2d7447b958bb0a7cacdb3880551` |
+| `eros` | 433 | `ephe/ast0/se00433s.se1` | 115837 | `d7612b955e560cebfd3f9fc908223e323a533bfd2d4d8345b2015ee95537e120` |
+| `nessus` | 7066 | `ephe/ast7/se07066s.se1` | 17714 | `1be64014ae93546010de9611bb002d0447abc54806047ccad8e1bddbfab4c3e9` |
+| `chariklo` | 10199 | `ephe/ast10/se10199s.se1` | 19771 | `c044527745d7c989003f205d5e90ef050c46c272f98ef212f35ccbc46f2a3ba0` |
 
 ## Configuration
 

@@ -19,6 +19,11 @@ DWARF_PLANETS: dict[str, int] = {
     "ixion": 28978,
 }
 
+# Asteroids and centaurs that have a file of their own too. Their short files
+# (``...s.se1``) cover 1500 to 2099 or a little past it; outside them the library
+# refuses the body, and nothing is guessed.
+ASTEROIDS_WITH_FILE: dict[str, int] = {"psyche": 16, "eros": 433, "nessus": 7066, "chariklo": 10199}
+
 BODIES: dict[str, int] = {
     "sun": swe.SUN,
     "moon": swe.MOON,
@@ -41,6 +46,7 @@ BODIES: dict[str, int] = {
     "juno": swe.JUNO,
     "vesta": swe.VESTA,
     **{name: swe.AST_OFFSET + number for name, number in DWARF_PLANETS.items()},
+    **{name: swe.AST_OFFSET + number for name, number in ASTEROIDS_WITH_FILE.items()},
 }
 
 

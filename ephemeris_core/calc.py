@@ -7,7 +7,7 @@ from datetime import UTC
 
 import swisseph as swe
 
-from ephemeris_core.catalog import AYANAMSAS, BODIES, DWARF_PLANETS, HOUSE_SYSTEMS, POLAR_LIMITED_SYSTEMS
+from ephemeris_core.catalog import AYANAMSAS, BODIES, HOUSE_SYSTEMS, POLAR_LIMITED_SYSTEMS
 from ephemeris_core.errors import CoreError
 from ephemeris_core.schemas import (
     MAX_RISE_SET_DAYS,
@@ -24,7 +24,7 @@ from ephemeris_core.schemas import (
     TimeSpec,
     ZodiacSettings,
 )
-from ephemeris_core.session import dwarf_planet_file_present, fixed_star_catalog_present
+from ephemeris_core.session import fixed_star_catalog_present, own_file_missing
 
 BASE_FLAGS = swe.FLG_SWIEPH | swe.FLG_SPEED
 
@@ -49,7 +49,7 @@ def zodiac_flags(settings: ZodiacSettings) -> int:
 
 
 def calc_body(jd_ut: float, body: str, flags: int) -> tuple[list[float], int]:
-    if body in DWARF_PLANETS and not dwarf_planet_file_present(body):
+    if own_file_missing(body):
         raise CoreError(
             "EPHEMERIS_FILE_MISSING",
             f"The ephemeris file for {body} is not installed in this core",
